@@ -75,7 +75,12 @@
               ANDROID_HOME = "${androidComposition.androidsdk}/libexec/android-sdk";
               GRADLE_OPTS = let
                 buildToolsVersion = pkgs.lib.getVersion (builtins.elemAt androidComposition.build-tools 0);
-              in "-Dorg.gradle.project.android.aapt2FromMavenOverride=${env.ANDROID_HOME}/build-tools/${buildToolsVersion}/aapt2";
+              in pkgs.lib.concatStringsSep " " [
+                "-Dorg.gradle.project.android.aapt2FromMavenOverride=${env.ANDROID_HOME}/build-tools/${buildToolsVersion}/aapt2"
+                # The Kotlin daemon sometimes fails its first start, and the Kotlin
+                # Gradle plugin then fails the build writing the error report
+                "-Dorg.gradle.project.kotlin.compiler.execution.strategy=in-process"
+              ];
 
               # Java environment variables
               JAVA_HOME = "${jdk}";
