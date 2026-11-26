@@ -71,7 +71,14 @@ jobs:
         working-directory: flutter_project
         run: |
           source /tmp/rcfile
-          flutter build apk --release
+          flutter build apk --release -v
+
+      - name: Dump Kotlin daemon state
+        if: failure()
+        run: |
+          ls -la ~/.cache/flutter/nix-flutter-tools-gradle/*/kotlin/sessions ~/.local/share/kotlin/daemon /tmp || true
+          cat /tmp/kotlin-daemon*.log || true
+          tail -n 300 ~/.gradle/daemon/*/daemon-*.out.log || true
 
       - name: Build project (Android App Bundle / Release)
         working-directory: flutter_project
