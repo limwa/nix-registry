@@ -56,4 +56,4 @@ jobs:
         run: nix-build .tack -A _patched -o .tack/patched
 
       - name: Run formatter
-        run: nix fmt . -- --check
+        run: nix fmt . -- --ci
