@@ -1,4 +1,4 @@
-name: Update tack pins
+name: Update lockfile
 
 on:
   # Allows manual triggering
@@ -14,7 +14,9 @@ on:
 
 jobs:
   update-tack-pins:
+    name: Update tack pins
     runs-on: ubuntu-latest
+
     permissions:
       contents: write
       pull-requests: write
@@ -22,6 +24,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: DeterminateSystems/nix-installer-action@v23
+
+      - name: Prepare dependencies
+        run: nix-build .tack -A _patched -o .tack/patched
 
       - name: Install tack from devShell
         run: |
