@@ -38,7 +38,6 @@ jobs:
       # FIXME: remove if you don't have nixpkgs in your pins
       - name: Check if nixpkgs is up-to-date
         id: look-nixpkgs
-        continue-on-error: true
         run: |
           if tack look nixpkgs | grep -q "nixpkgs: unchanged"; then
             echo "needs-update=false" >> "$GITHUB_OUTPUT"
