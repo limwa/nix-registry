@@ -1,52 +1,64 @@
 {
   description = "A basic flake for Python development with Nix and NixOS";
 
-  inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    systems.url = "github:nix-systems/default/future-26.11";
+  outputs =
+    { self, ... }@args:
+    let
+      inputs = (import ./.tack) { overrides = args.tackOverrides or { }; };
+      inherit (inputs)
+        flake-parts
+        ;
+    in
+    flake-parts.lib.mkFlake { inherit self inputs; } {
+      imports = [
+        # To import an internal flake module: ./other.nix
+        # To import an external flake module:
+        #   1. Add foo to inputs
+        #   2. Add foo as a parameter to the outputs function
+        #   3. Add here: foo.flakeModule
+      ];
 
-    utils.url = "github:limwa/nix-flake-utils";
-    utils.inputs.systems.follows = "systems";
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+        "aarch64-darwin"
+      ];
 
-    # Needed for shell.nix
-    flake-compat.url = "github:edolstra/flake-compat";
-  };
-
-  outputs = {
-    self,
-    nixpkgs,
-    utils,
-    ...
-  }:
-    utils.lib.mkFlakeWith {
-      forEachSystem = system: rec {
-        outputs = utils.lib.forSystem self system;
-
-        pkgs = import nixpkgs {
-          inherit system;
-        };
-
-        python = pkgs.python3.withPackages (ps: []);
-      };
-    } {
-      formatter = {pkgs, ...}: pkgs.alejandra;
-
-      devShells = utils.lib.invokeAttrs {
-        default = {outputs, ...}: outputs.devShells.python;
-
-        # Python development shell
-        python = {
+      perSystem =
+        {
+          config,
+          self',
+          inputs',
           pkgs,
-          python,
+          system,
           ...
         }:
-          pkgs.mkShell {
-            meta.description = "A development shell with Python";
+        {
+          # Per-system attributes can be defined here. The self' and inputs'
+          # module parameters provide easy access to attributes of the same
+          # system.
+          formatter = pkgs.nixfmt-tree;
 
-            packages = [
-              python
-            ];
+          devShells = {
+            default = self'.devShells.python;
+
+            # Python development shell
+            python = pkgs.mkShell {
+              meta.description = "A development shell with Python";
+
+              packages = [
+                (pkgs.python3.withPackages (ps: [
+
+                ]))
+              ];
+            };
           };
+        };
+
+      flake = {
+        # The usual flake attributes can be defined here, including system-
+        # agnostic ones like nixosModule and system-enumerating ones, although
+        # those are more easily expressed in perSystem.
       };
     };
 }

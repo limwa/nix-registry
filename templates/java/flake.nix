@@ -1,58 +1,72 @@
 {
   description = "A basic flake for Java development in Nix and NixOS";
 
-  inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    systems.url = "github:nix-systems/default/future-26.11";
+  outputs =
+    { self, ... }@args:
+    let
+      inputs = (import ./.tack) { overrides = args.tackOverrides or { }; };
+      inherit (inputs)
+        flake-parts
+        ;
+    in
+    flake-parts.lib.mkFlake { inherit self inputs; } {
+      imports = [
+        # To import an internal flake module: ./other.nix
+        # To import an external flake module:
+        #   1. Add foo to inputs
+        #   2. Add foo as a parameter to the outputs function
+        #   3. Add here: foo.flakeModule
+      ];
 
-    utils.url = "github:limwa/nix-flake-utils";
-    utils.inputs.systems.follows = "systems";
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+        "aarch64-darwin"
+      ];
 
-    # Needed for shell.nix
-    flake-compat.url = "github:edolstra/flake-compat";
-  };
-
-  outputs = {
-    self,
-    nixpkgs,
-    utils,
-    ...
-  }:
-    utils.lib.mkFlakeWith {
-      forEachSystem = system: rec {
-        outputs = utils.lib.forSystem self system;
-
-        pkgs = import nixpkgs {
-          inherit system;
-        };
-
-        jdk = pkgs.jdk;
-      };
-    } {
-      formatter = {pkgs, ...}: pkgs.alejandra;
-
-      devShells = utils.lib.invokeAttrs {
-        default = {outputs, ...}: outputs.devShells.java;
-
-        # Java development shell
-        java = {
+      perSystem =
+        {
+          config,
+          self',
+          inputs',
           pkgs,
-          jdk,
+          system,
           ...
         }:
-          pkgs.mkShell {
-            meta.description = "A development shell with Java";
+        {
+          # Per-system attributes can be defined here. The self' and inputs'
+          # module parameters provide easy access to attributes of the same
+          # system.
+          formatter = pkgs.nixfmt-tree;
 
-            env = {
-              JAVA_HOME = "${jdk}";
-            };
+          devShells = {
+            default = self'.devShells.java;
 
-            packages = [
-              jdk
-              # pkgs.gradle
-              # pkgs.maven
-            ];
+            # Java development shell
+            java =
+              let
+                jdk = pkgs.jdk27;
+              in
+              pkgs.mkShell {
+                meta.description = "A development shell with Java";
+
+                env = {
+                  JAVA_HOME = "${jdk}";
+                };
+
+                packages = [
+                  jdk
+                  # pkgs.gradle
+                  # pkgs.maven
+                ];
+              };
           };
+        };
+
+      flake = {
+        # The usual flake attributes can be defined here, including system-
+        # agnostic ones like nixosModule and system-enumerating ones, although
+        # those are more easily expressed in perSystem.
       };
     };
 }

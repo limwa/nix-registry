@@ -32,6 +32,9 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Prepare dependencies
+        run: nix-build .tack -A _patched -o .tack/patched
+
       - name: Run flake check
         run: nix flake check --all-systems
 
@@ -49,5 +52,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Prepare dependencies
+        run: nix-build .tack -A _patched -o .tack/patched
+
       - name: Run formatter
-        run: nix fmt . -- --check
+        run: nix fmt . -- --ci

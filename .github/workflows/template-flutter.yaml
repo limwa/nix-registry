@@ -32,9 +32,13 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Prepare dependencies
+        run: nix-build .tack -A _patched -o .tack/patched
+        working-directory: templates/flutter
+
       - name: Run flake check
         run: nix flake check --all-systems
-        working-directory: templates/basic
+        working-directory: templates/flutter
 
   build-project:
     name: Build new project
@@ -56,14 +60,14 @@ jobs:
         uses: actions/checkout@v4
         with:
           path: nix-registry
-      
+
       - name: Instantiate template
         run: |
           nix flake new flutter_env --template ./nix-registry#flutter
           nix print-dev-env ./flutter_env > /tmp/rcfile
 
       - name: Create flutter project
-        run: | 
+        run: |
           source /tmp/rcfile
           flutter create flutter_project
 

@@ -32,6 +32,10 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Prepare dependencies
+        run: nix-build .tack -A _patched -o .tack/patched
+        working-directory: templates/python
+
       - name: Run flake check
         run: nix flake check --all-systems
         working-directory: templates/python

@@ -1,0 +1,49 @@
+name: Update tack pins
+
+on:
+  # Allows manual triggering
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Force update to all inputs"
+        required: false
+        type: "boolean"
+
+  schedule:
+    - cron: "43 6 * * *" # At 06:43 UTC.
+
+jobs:
+  update-tack-pins:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+
+    steps:
+      - uses: actions/checkout@v7
+      - uses: DeterminateSystems/nix-installer-action@v23
+
+      - name: Install tack from devShell
+        run: |
+          tack_bin="$(nix develop .# --command which tack)"
+          echo "$(dirname "$tack_bin")" >> "$GITHUB_PATH"
+
+      - name: Check if nixpkgs is up-to-date
+        id: look-nixpkgs
+        continue-on-error: true
+        run: |
+          if tack look nixpkgs | grep -q "nixpkgs: unchanged"; then
+            echo "needs-update=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "needs-update=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: limwa/update-tack-pins-lock@v1
+        if: ${{ inputs.force || fromJSON(steps.look-nixpkgs.outputs.needs-update) }}
+        with:
+          commit-msg: "build: update lockfile"
+          pr-title: "build: update lockfile"
+          pr-assignees: limwa
+          pr-labels: |
+            dependencies
+            automated
