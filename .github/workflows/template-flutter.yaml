@@ -61,6 +61,10 @@ jobs:
         with:
           path: nix-registry
 
+      - name: Prepare dependencies
+        run: nix-build .tack -A _patched -o .tack/patched
+        working-directory: nix-registry
+
       - name: Instantiate template
         run: |
           nix flake new flutter_env --template ./nix-registry#flutter
