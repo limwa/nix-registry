@@ -1,0 +1,46 @@
+{
+  "$declared": {
+    "flake-parts": "github:hercules-ci/flake-parts",
+    "nixpkgs": "github:NixOS/nixpkgs/nixos-unstable",
+    "rust-overlay": "github:oxalica/rust-overlay"
+  },
+  "flake-parts": {
+    "type": "github",
+    "owner": "hercules-ci",
+    "repo": "flake-parts",
+    "rev": "63bf28d1422cb81de4e64a29cb4c7b92ca5d97fc",
+    "narHash": "sha256-Ljl9I/IJyDOIfWQtXod8f81JnDgc4HoveQrobekrtX4=",
+    "lastModified": 1796169493,
+    "patched": {
+      "path": "/nix/store/6lwjlha3mikvib29lh4sq554x9nvzvz6-source",
+      "narHash": "sha256-4ktrtdx+OpU3yWHzxpi9CG41ZQFMTs4AoK5g96WrL5c=",
+      "lastModified": 1796169493,
+      "patches": [
+        {
+          "source": "patches/flake-parts/fix-nixpkgs-inputs-with-tack.patch",
+          "file": "patches/flake-parts/fix-nixpkgs-inputs-with-tack.patch",
+          "sha256": "6fdef16e1f79ee2842638e388b71e153944a0f167a6594534e01d48b545abbe7"
+        }
+      ],
+      "diff": "f3559b369fb9dd5103061f6769452e6bf1771975d7c09650a9fb51a4077516ef"
+    }
+  },
+  "nixpkgs": {
+    "type": "github",
+    "owner": "NixOS",
+    "repo": "nixpkgs",
+    "rev": "f13cc2263db2091fb4650f8029eb334455cbde33",
+    "narHash": "sha256-MUOpxIfAgUwK21CCfOOVW5fUuVQZp0NF0aIqd5iCPYA=",
+    "lastModified": 1796541329,
+    "public": true
+  },
+  "rust-overlay": {
+    "type": "github",
+    "owner": "oxalica",
+    "repo": "rust-overlay",
+    "rev": "0e754f122e4ba67a11066ca5e6c469e421a083cc",
+    "narHash": "sha256-YDaJSc5ZB3oIet8ib5qS0VUgVzPXY9R96CQ+pA+VtP0=",
+    "lastModified": 1796826847,
+    "public": true
+  }
+}

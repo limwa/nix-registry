@@ -1,54 +1,70 @@
 {
   description = "A basic flake for C/C++ development with Nix and NixOS";
 
-  inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    systems.url = "github:nix-systems/default/future-26.11";
+  outputs =
+    { self, ... }@args:
+    let
+      inputs = (import ./.tack) { overrides = args.tackOverrides or { }; };
+      inherit (inputs)
+        flake-parts
+        ;
+    in
+    flake-parts.lib.mkFlake { inherit self inputs; } {
+      imports = [
+        # To import an internal flake module: ./other.nix
+        # To import an external flake module:
+        #   1. Add foo to inputs
+        #   2. Add foo as a parameter to the outputs function
+        #   3. Add here: foo.flakeModule
+      ];
 
-    utils.url = "github:limwa/nix-flake-utils";
-    utils.inputs.systems.follows = "systems";
+      systems = [
+        "x86_64-linux"
+        "aarch64-linux"
+        "aarch64-darwin"
+      ];
 
-    # Needed for shell.nix
-    flake-compat.url = "github:edolstra/flake-compat";
-  };
+      perSystem =
+        {
+          config,
+          self',
+          inputs',
+          pkgs,
+          system,
+          ...
+        }:
+        {
+          # Per-system attributes can be defined here. The self' and inputs'
+          # module parameters provide easy access to attributes of the same
+          # system.
+          formatter = pkgs.nixfmt-tree;
 
-  outputs = {
-    self,
-    nixpkgs,
-    utils,
-    ...
-  }:
-    utils.lib.mkFlakeWith {
-      forEachSystem = system: {
-        outputs = utils.lib.forSystem self system;
+          devShells = {
+            default = self'.devShells.c;
 
-        pkgs = import nixpkgs {
-          inherit system;
-        };
-      };
-    } {
-      formatter = {pkgs, ...}: pkgs.alejandra;
+            # C/C++ development shell
+            c = pkgs.mkShell {
+              meta.description = "A development shell with C/C++ tools";
 
-      devShells = utils.lib.invokeAttrs {
-        default = {outputs, ...}: outputs.devShells.c;
+              packages = with pkgs; [
+                # Build tools
+                cmake
+                ninja
 
-        # C/C++ development shell
-        c = {pkgs, ...}:
-          pkgs.mkShell {
-            meta.description = "A development shell with C/C++ tools";
+                # Debugging tools
+                gdb
 
-            packages = with pkgs; [
-              # Build tools
-              cmake
-              ninja
-
-              # Debugging tools
-              gdb
-
-              # Libraries and headers
-              # openssl
-            ];
+                # Libraries and headers
+                # openssl
+              ];
+            };
           };
+        };
+
+      flake = {
+        # The usual flake attributes can be defined here, including system-
+        # agnostic ones like nixosModule and system-enumerating ones, although
+        # those are more easily expressed in perSystem.
       };
     };
 }

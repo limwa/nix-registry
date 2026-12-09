@@ -1,6 +1,6 @@
 # Getting started
 
-Thank you for using this template! To get started, run one of the following commands:
+Thank you for using this template! To get started, run the following commands:
 
-- `direnv allow`, if you're using nix-direnv
-- `nix develop` or `nix-shell`, to start a development shell
+1. `direnv allow`, if you're using nix-direnv; or `nix develop`, otherwise.
+2. `tack update`, to update the pins to the latest version.

@@ -6,6 +6,7 @@ This repository contains a flake which I use in my day-to-day development activi
 
 | Template                                                                     | Status                                                                                                                                                                                        |
 | ---------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Tack CI Addon](https://github.com/limwa/nix-registry/tree/main/templates/addon-tack-ci)     |        |
 | [Basic](https://github.com/limwa/nix-registry/tree/main/templates/basic)     | [![Basic Template](https://github.com/limwa/nix-registry/actions/workflows/template-basic.yaml/badge.svg)](https://github.com/limwa/nix-registry/actions/workflows/template-basic.yaml)       |
 | [C/C++](https://github.com/limwa/nix-registry/tree/main/templates/c)         | [![C/C++ Template](https://github.com/limwa/nix-registry/actions/workflows/template-c.yaml/badge.svg)](https://github.com/limwa/nix-registry/actions/workflows/template-c.yaml)               |
 | [Deno](https://github.com/limwa/nix-registry/tree/main/templates/deno)       | [![Deno Template](https://github.com/limwa/nix-registry/actions/workflows/template-deno.yaml/badge.svg)](https://github.com/limwa/nix-registry/actions/workflows/template-deno.yaml)          |
@@ -58,5 +59,5 @@ If you'd like to contribute to this repository, please read the [contributing gu
 
 All of the templates provided by this flake are meant to be opinionated and tailored towards my personal workflow. This is a design choice and I won't be changing it.
 
-In particular, all of them are made to work with [nix-direnv](https://github.com/nix-community/nix-direnv) and use [alejandra](https://github.com/kamadorueda/alejandra) for formatting.
-Furthermore, all of them use my [nix-flake-utils](https://github.com/limwa/nix-flake-utils) library, which was purpose-built to make it easier to extend the functionality of the templates without much friction.
+In particular, all of them are made to work with [nix-direnv](https://github.com/nix-community/nix-direnv) and use `nixfmt-tree` for formatting.
+Furthermore, all of them use [flake-parts](https://github.com/hercules-ci/flake-parts) for extensibility and [tack](https://github.com/manic-systems/tack) for dependency management.
